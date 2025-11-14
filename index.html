@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="FAVICON.jpeg">
+    <link rel="stylesheet" href="style.css">
+    
+    <title>CALCULATOR</title>
+</head>
+<body>
+    <h1><i> CALCULATOR </i></h1>
+    <form action="">
+
+        <div >
+            <input class="display" type="text" name="display">
+        </div>
+        <div>
+            <input type="button" value="AC" onclick="display.value = ''">
+            <input type="button" value="DE" onclick="display.value = display.value.slice(0, -1)">
+            <input type="button" value="." onclick="display.value += '.'">
+            <input type="button" value="/" onclick="display.value += '/'">
+        </div>
+         <div>
+            <input type="button" value="7" onclick="display.value += '7'">
+            <input type="button" value="8" onclick="display.value += '8'">
+            <input type="button" value="9" onclick="display.value += '9'">
+            <input type="button" value="*" onclick="display.value += '*'">
+        </div>
+        <div>
+            <input type="button" value="4" onclick="display.value += '4'">
+            <input type="button" value="5" onclick="display.value += '5'">
+            <input type="button" value="6" onclick="display.value += '6'">
+            <input type="button" value="-" onclick="display.value += '-'">
+        </div>
+        <div>
+            <input type="button" value="1" onclick="display.value += '1'">
+            <input type="button" value="2" onclick="display.value += '2'">
+            <input type="button" value="3" onclick="display.value += '3'">
+            <input type="button" value="+" onclick="display.value += '+'">
+        </div>
+        <div>
+            <input type="button" value="00" onclick="display.value += '00'">
+            <input type="button" value="0" onclick="display.value += '0'">
+            <input class="equal" type="button" value="=" onclick="display.value = eval(display.value)">
+        </div>
+    </form>
+    <script>
+        (function (){
+            const display = document.querySelector('.display');
+            const buttons = Array.from(document.querySelectorAll('input[type="button"]'));
+
+            function flashButton(val){
+                const btn = buttons.find(b => b.value === val);
+                if(!btn) return;
+                btn.classList.add('key-press');
+                setTimeout(() => btn.classList.remove('key-press'), 120);
+            }
+
+            window.addEventListener('keydown', (e) => {
+                const key = e.key;
+
+                // Enter / = : evaluate
+                if(key === 'Enter' || key === '='){
+                    e.preventDefault();
+                    try{
+                        // eslint-disable-next-line no-eval
+                        display.value = eval(display.value);
+                    }catch(err){
+                        display.value = 'Error';
+                        setTimeout(() => display.value = '', 900);
+                    }
+                    flashButton('=');
+                    return;
+                }
+
+                // Backspace : delete last char
+                if(key === 'Backspace'){
+                    e.preventDefault();
+                    display.value = display.value.slice(0, -1);
+                    flashButton('DE');
+                    return;
+                }
+
+                // Clear: Delete, Escape, or 'c' key
+                if(key === 'Delete' || key === 'Escape' || key.toLowerCase() === 'c'){
+                    e.preventDefault();
+                    display.value = '';
+                    flashButton('AC');
+                    return;
+                }
+
+                // allow digits, dot and basic operators
+                const allowed = '0123456789.+-*/';
+                if(allowed.includes(key)){
+                    e.preventDefault();
+                    // normalize x or X to * (some numpads or users use x)
+                    if(key === 'x' || key === 'X'){
+                        display.value += '*';
+                        flashButton('*');
+                        return;
+                    }
+                    display.value += key;
+                    // use the exact key to flash; '*' '+' etc. will match button values
+                    flashButton(key);
+                    return;
+                }
+
+                // Numpad multiply may appear as '*' or 'Multiply' depending on platform
+                // also handle '=' on Shift+'=' (already covered by '=' key)
+            });
+        })();
+    </script>
+</body>
+</html>
